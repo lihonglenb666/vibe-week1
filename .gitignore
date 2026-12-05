@@ -1,2 +1,6 @@
 .trae-html-share-packages/
 .screenshots/
+.trae/
+node_modules/
+.env
+dist/
