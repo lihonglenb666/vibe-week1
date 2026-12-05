@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人介绍</title>
+  <style>
+    html { font-size: 16px; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      color: #1f2937;
+      line-height: 1.6;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 26rem;
+      background: #ffffff;
+      border-radius: 1.5rem;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(102, 126, 234, 0.18),
+        0 2px 8px rgba(0, 0, 0, 0.04);
+      animation: fadeInUp 0.6s ease both;
+    }
+
+    .avatar {
+      width: 6rem;
+      height: 6rem;
+      margin: 0 auto 1.25rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.05em;
+      box-shadow: 0 6px 18px rgba(102, 126, 234, 0.35);
+      transition: transform 0.3s ease;
+    }
+
+    .avatar:hover { transform: scale(1.06); }
+
+    .name {
+      font-size: 1.625rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    .major {
+      margin-top: 0.35rem;
+      font-size: 0.9375rem;
+      color: #6b7280;
+    }
+
+    .bio {
+      margin-top: 1.1rem;
+      font-size: 1rem;
+      color: #374151;
+    }
+
+    .tags {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.625rem;
+    }
+
+    .tag {
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #5b4b9e;
+      background: linear-gradient(135deg, #f3f0ff 0%, #eef4ff 100%);
+      border: 1px solid rgba(102, 126, 234, 0.15);
+      cursor: default;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .tag:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 1rem; }
+      .card { padding: 2rem 1.5rem; border-radius: 1.25rem; }
+      .name { font-size: 1.5rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .avatar, .tag { animation: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="avatar" aria-label="头像">乐</div>
+
+    <h1 class="name">李宏乐</h1>
+    <p class="major">物联网工程 · 大二</p>
+    <p class="bio">正在用 AI 把脑子里的想法，一个个变成能在浏览器里跑起来的东西。</p>
+
+    <div class="tags">
+      <span class="tag">AI 编程</span>
+      <span class="tag">音乐游戏</span>
+      <span class="tag">二次元</span>
+    </div>
+  </main>
+</body>
+</html>

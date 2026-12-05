@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 视口设置：确保移动端按设备宽度渲染，不缩放，字号在手机上清晰可读 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人介绍</title>
+  <style>
+    /* ========== 全局基础 ========== */
+    /* 以 16px 为基准字号，移动端浏览器默认也是 16px，保证可读性 */
+    html {
+      font-size: 16px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* 柔和渐变背景：淡紫 → 淡蓝，配色舒服不刺眼 */
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      color: #1f2937;
+      line-height: 1.6;
+    }
+
+    /* ========== 卡片容器 ========== */
+    .card {
+      width: 100%;
+      max-width: 26rem; /* 约 416px，桌面端不会过宽 */
+      background: #ffffff;
+      border-radius: 1.5rem;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      /* 柔和分层阴影，营造卡片悬浮感 */
+      box-shadow: 0 10px 40px rgba(102, 126, 234, 0.18),
+        0 2px 8px rgba(0, 0, 0, 0.04);
+      /* 入场动画：淡入 + 轻微上移 */
+      animation: fadeInUp 0.6s ease both;
+    }
+
+    /* ========== 头像（纯 CSS，离线可用，无需外部图片） ========== */
+    .avatar {
+      width: 6rem;
+      height: 6rem;
+      margin: 0 auto 1.25rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.05em;
+      box-shadow: 0 6px 18px rgba(102, 126, 234, 0.35);
+      transition: transform 0.3s ease;
+    }
+
+    .avatar:hover {
+      transform: scale(1.06);
+    }
+
+    /* ========== 文字信息 ========== */
+    .name {
+      font-size: 1.625rem; /* 26px */
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    .major {
+      margin-top: 0.35rem;
+      font-size: 0.9375rem; /* 15px */
+      color: #6b7280;
+    }
+
+    .bio {
+      margin-top: 1.1rem;
+      font-size: 1rem; /* 16px，手机上看不费劲 */
+      color: #374151;
+    }
+
+    /* ========== 兴趣标签 ========== */
+    .tags {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.625rem;
+    }
+
+    .tag {
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.875rem; /* 14px */
+      font-weight: 500;
+      color: #5b4b9e;
+      background: linear-gradient(135deg, #f3f0ff 0%, #eef4ff 100%);
+      border: 1px solid rgba(102, 126, 234, 0.15);
+      cursor: default;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .tag:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+    }
+
+    /* ========== 入场动画 ========== */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ========== 移动端适配 ========== */
+    @media (max-width: 480px) {
+      body {
+        padding: 1rem;
+      }
+      .card {
+        padding: 2rem 1.5rem;
+        border-radius: 1.25rem;
+      }
+      /* 手机端姓名与简介字号保持清晰，不小于 16px */
+      .name {
+        font-size: 1.5rem; /* 24px */
+      }
+      .bio {
+        font-size: 1rem; /* 16px */
+      }
+      .major {
+        font-size: 0.9375rem; /* 15px */
+      }
+    }
+
+    /* 尊重用户的「减少动态效果」系统偏好 */
+    @media (prefers-reduced-motion: reduce) {
+      .card,
+      .avatar,
+      .tag {
+        animation: none;
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 个人介绍卡片：内容居中，卡片式布局 -->
+  <main class="card">
+    <!-- 头像：使用昵称首字母，纯 CSS 渐变，离线可用；可替换为自己的图片 -->
+    <div class="avatar" aria-label="头像">T</div>
+
+    <!-- 姓名 / 昵称 -->
+    <h1 class="name">Trae</h1>
+    <!-- 专业 + 年级 -->
+    <p class="major">物联网工程 · 大二</p>
+    <!-- 一句自我介绍 -->
+    <p class="bio">热爱用代码创造有趣的东西，相信简洁的力量。</p>
+
+    <!-- 3 个兴趣标签 -->
+    <div class="tags">
+      <span class="tag">前端开发</span>
+      <span class="tag">摄影</span>
+      <span class="tag">咖啡</span>
+    </div>
+  </main>
+
+  <!--
+    使用说明：
+    1. 把 .name 的文本改为你的姓名或昵称；
+    2. 把 .major 改为你的专业和年级；
+    3. 把 .bio 改为你的一句自我介绍；
+    4. 把三个 .tag 的文本改为你的兴趣；
+    5. 头像里的字母 "T" 可改为你昵称的首字母；若想用真实照片，
+       可将 <div class="avatar"> 换成 <img class="avatar" src="你的图片.jpg" alt=""> 。
+  -->
+</body>
+</html>
