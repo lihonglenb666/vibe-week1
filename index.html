@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6c63d9" />
+  <title>课业簿 · 课程作业清单</title>
+  <style>
+    :root {
+      --primary: #6c63d9;
+      --primary-dark: #574cc5;
+      --primary-soft: #f0eeff;
+      --ink: #29263d;
+      --muted: #858197;
+      --line: #eceaf3;
+      --surface: rgba(255, 255, 255, 0.94);
+      --success: #2f9d78;
+      --success-soft: #eaf8f2;
+      --warning: #c98525;
+      --warning-soft: #fff6e7;
+      --danger: #d55c66;
+      --danger-soft: #fff0f1;
+      --shadow: 0 18px 50px rgba(54, 45, 105, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      background:
+        radial-gradient(circle at 4% 0%, rgba(190, 181, 255, 0.32), transparent 28rem),
+        radial-gradient(circle at 96% 24%, rgba(177, 220, 255, 0.32), transparent 26rem),
+        #f7f7fc;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    button:not(:disabled) {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid rgba(108, 99, 217, 0.24);
+      outline-offset: 3px;
+    }
+
+    .svg-sprite {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .page {
+      width: min(70rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      padding: 1.75rem 0 2.25rem;
+    }
+
+    .topbar,
+    .brand,
+    .topbar-actions,
+    .notification-button,
+    .hero,
+    .panel-heading,
+    .list-heading,
+    .reminder-banner,
+    .reminder-copy,
+    .privacy-note,
+    .deadline-row,
+    .assignment-footer,
+    .assignment-actions,
+    .page-footer {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar {
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      gap: 0.75rem;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 2.875rem;
+      height: 2.875rem;
+      place-items: center;
+      color: #fff;
+      border-radius: 0.95rem;
+      background: linear-gradient(145deg, #8278eb, #5c52c9);
+      box-shadow: 0 8px 22px rgba(108, 99, 217, 0.26);
+      transform: rotate(-3deg);
+    }
+
+    .brand-mark .icon {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    .brand-name {
+      font-size: 1.125rem;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-subtitle {
+      margin-top: -0.15rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+    }
+
+    .topbar-actions {
+      gap: 1rem;
+    }
+
+    .today-label {
+      color: var(--muted);
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+
+    .notification-button {
+      min-height: 2.75rem;
+      gap: 0.5rem;
+      padding: 0.65rem 1rem;
+      color: #5f579e;
+      font-size: 0.8125rem;
+      font-weight: 650;
+      border: 1px solid rgba(108, 99, 217, 0.12);
+      border-radius: 0.85rem;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 5px 18px rgba(65, 56, 117, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .notification-button:hover:not(:disabled) {
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(65, 56, 117, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .notification-button[data-state="granted"] {
+      color: var(--success);
+      border-color: rgba(47, 157, 120, 0.16);
+      background: var(--success-soft);
+    }
+
+    .notification-button[data-state="denied"] {
+      color: var(--danger);
+    }
+
+    .notification-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    .hero {
+      position: relative;
+      justify-content: space-between;
+      gap: 2rem;
+      margin-top: 1.6rem;
+      padding: 2rem 2.15rem;
+      overflow: hidden;
+      color: #fff;
+      border-radius: 1.65rem;
+      background: linear-gradient(120deg, #302a4e 0%, #514778 52%, #7468d3 100%);
+      box-shadow: 0 20px 50px rgba(61, 51, 115, 0.2);
+      animation: fade-up 0.55s ease both;
+    }
+
+    .hero::before,
+    .hero::after {
+      position: absolute;
+      content: "";
+      pointer-events: none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+    }
+
+    .hero::before {
+      top: -8rem;
+      right: 15rem;
+      width: 20rem;
+      height: 20rem;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.06), transparent 65%);
+    }
+
+    .hero::after {
+      right: -4rem;
+      bottom: -9rem;
+      width: 19rem;
+      height: 19rem;
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .hero-copy,
+    .stats {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.55rem;
+      color: #cec8ff;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+    }
+
+    .hero-eyebrow .icon {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+
+    .hero h1 {
+      max-width: 30rem;
+      font-size: clamp(1.65rem, 3vw, 2.15rem);
+      font-weight: 720;
+      line-height: 1.35;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-description {
+      margin-top: 0.65rem;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.875rem;
+    }
+
+    .stats {
+      display: grid;
+      flex: 0 0 auto;
+      grid-template-columns: repeat(3, minmax(6.4rem, 1fr));
+      gap: 0.75rem;
+    }
+
+    .stat-card {
+      min-width: 6.4rem;
+      padding: 1rem 1.05rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 1.1rem;
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(10px);
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 1.8rem;
+      font-weight: 720;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.45rem;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    .stat-dot {
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 50%;
+      background: #c9c2ff;
+    }
+
+    .stat-dot.soon {
+      background: #ffd58c;
+    }
+
+    .stat-dot.overdue {
+      background: #ff9ca7;
+    }
+
+    .reminder-banner {
+      position: relative;
+      gap: 0.9rem;
+      margin-top: 1.15rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid #f3dfba;
+      border-radius: 1.1rem;
+      background: rgba(255, 249, 237, 0.94);
+      box-shadow: 0 8px 25px rgba(144, 102, 34, 0.06);
+    }
+
+    .reminder-banner.has-overdue {
+      border-color: #f2ccd0;
+      background: rgba(255, 244, 245, 0.96);
+    }
+
+    .reminder-icon {
+      display: grid;
+      width: 2.5rem;
+      height: 2.5rem;
+      flex: 0 0 auto;
+      place-items: center;
+      color: var(--warning);
+      border-radius: 0.8rem;
+      background: #ffedc9;
+    }
+
+    .has-overdue .reminder-icon {
+      color: var(--danger);
+      background: #ffe1e4;
+    }
+
+    .reminder-copy {
+      min-width: 0;
+      flex: 1;
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .reminder-title {
+      color: #73521d;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .has-overdue .reminder-title {
+      color: #9f414b;
+    }
+
+    .reminder-detail {
+      max-width: 100%;
+      overflow: hidden;
+      color: #9b7843;
+      font-size: 0.78rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .has-overdue .reminder-detail {
+      color: #b36a72;
+    }
+
+    .reminder-action {
+      flex: 0 0 auto;
+      padding: 0.45rem 0.75rem;
+      color: #8b6427;
+      font-size: 0.75rem;
+      font-weight: 650;
+      border: 0;
+      border-radius: 0.65rem;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .has-overdue .reminder-action {
+      color: #a64c56;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 21rem minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+      margin-top: 1.25rem;
+      animation: fade-up 0.55s 0.08s ease both;
+    }
+
+    .panel {
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 1.4rem;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .form-panel {
+      position: sticky;
+      top: 1.25rem;
+      padding: 1.45rem;
+    }
+
+    .list-panel {
+      min-height: 31rem;
+      padding: 1.45rem;
+    }
+
+    .panel-heading {
+      gap: 0.7rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .heading-icon {
+      display: grid;
+      width: 2.3rem;
+      height: 2.3rem;
+      place-items: center;
+      color: var(--primary);
+      border-radius: 0.75rem;
+      background: var(--primary-soft);
+    }
+
+    .heading-icon .icon {
+      width: 1.1rem;
+      height: 1.1rem;
+    }
+
+    .panel-heading h2,
+    .list-heading h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .panel-heading p,
+    .list-heading p {
+      margin-top: 0.05rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 0.42rem;
+      color: #514d64;
+      font-size: 0.8125rem;
+      font-weight: 650;
+    }
+
+    .required {
+      margin-left: 0.2rem;
+      color: var(--danger);
+    }
+
+    .field input {
+      width: 100%;
+      min-width: 0;
+      min-height: 3rem;
+      padding: 0.72rem 0.85rem;
+      color: var(--ink);
+      font-size: 1rem;
+      border: 1px solid #e4e1ed;
+      border-radius: 0.8rem;
+      background: #faf9fd;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .field input::placeholder {
+      color: #b0acbc;
+      font-size: 0.875rem;
+    }
+
+    .field input:hover {
+      border-color: #d3cfe4;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(108, 99, 217, 0.09);
+    }
+
+    .field-hint {
+      margin-top: 0.38rem;
+      color: #9b97a8;
+      font-size: 0.7rem;
+    }
+
+    .form-error {
+      margin: -0.15rem 0 0.8rem;
+      padding: 0.6rem 0.75rem;
+      color: #ad4650;
+      font-size: 0.75rem;
+      border-radius: 0.65rem;
+      background: var(--danger-soft);
+    }
+
+    .submit-button {
+      display: flex;
+      width: 100%;
+      min-height: 3rem;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      color: #fff;
+      font-size: 0.875rem;
+      font-weight: 700;
+      border: 0;
+      border-radius: 0.85rem;
+      background: linear-gradient(135deg, #7a70e4, #5f55cc);
+      box-shadow: 0 9px 20px rgba(108, 99, 217, 0.23);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .submit-button:hover {
+      box-shadow: 0 12px 26px rgba(108, 99, 217, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .submit-button:active {
+      transform: translateY(0);
+    }
+
+    .cancel-button {
+      width: 100%;
+      min-height: 2.65rem;
+      margin-top: 0.55rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 0.8rem;
+      background: #fff;
+    }
+
+    .cancel-button:hover {
+      color: var(--primary);
+      border-color: #d7d1f4;
+    }
+
+    .privacy-note {
+      justify-content: center;
+      gap: 0.35rem;
+      margin-top: 1rem;
+      color: #a09baa;
+      font-size: 0.68rem;
+    }
+
+    .privacy-note .icon,
+    .page-footer .icon {
+      width: 0.8rem;
+      height: 0.8rem;
+    }
+
+    .list-heading {
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .list-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .total-chip {
+      padding: 0.12rem 0.5rem;
+      color: var(--primary);
+      font-size: 0.68rem;
+      font-weight: 700;
+      border-radius: 999px;
+      background: var(--primary-soft);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-top: 1.15rem;
+      padding: 0.3rem;
+      border-radius: 0.85rem;
+      background: #f5f4f9;
+    }
+
+    .filter-button {
+      display: inline-flex;
+      min-height: 2.25rem;
+      align-items: center;
+      justify-content: center;
+      gap: 0.32rem;
+      padding: 0.42rem 0.68rem;
+      color: #8a8697;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 0;
+      border-radius: 0.62rem;
+      background: transparent;
+      transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .filter-button:hover {
+      color: var(--primary);
+    }
+
+    .filter-button.active {
+      color: var(--primary);
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(48, 42, 78, 0.07);
+    }
+
+    .filter-count {
+      min-width: 1.1rem;
+      padding: 0 0.25rem;
+      color: #aaa5b7;
+      font-size: 0.62rem;
+      line-height: 1.1rem;
+      text-align: center;
+      border-radius: 999px;
+      background: rgba(132, 125, 153, 0.08);
+    }
+
+    .filter-button.active .filter-count {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .assignment-list {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .assignment-card {
+      position: relative;
+      padding: 1rem 1.05rem;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: #fff;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      animation: fade-up 0.3s ease both;
+    }
+
+    .assignment-card::before {
+      position: absolute;
+      top: 0.85rem;
+      bottom: 0.85rem;
+      left: 0;
+      width: 0.2rem;
+      content: "";
+      border-radius: 0 999px 999px 0;
+      background: #aaa2e7;
+    }
+
+    .assignment-card.soon::before {
+      background: #e5aa50;
+    }
+
+    .assignment-card.overdue::before {
+      background: #df707a;
+    }
+
+    .assignment-card.done::before {
+      background: #61b99a;
+    }
+
+    .assignment-card:hover {
+      border-color: #dfdbea;
+      box-shadow: 0 9px 24px rgba(50, 43, 87, 0.07);
+      transform: translateY(-1px);
+    }
+
+    .assignment-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .course-badge {
+      max-width: 70%;
+      padding: 0.2rem 0.55rem;
+      overflow-wrap: anywhere;
+      color: #6c63b7;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1.45;
+      border-radius: 0.45rem;
+      background: #f3f1ff;
+    }
+
+    .status-badge {
+      flex: 0 0 auto;
+      padding: 0.2rem 0.52rem;
+      color: #6d659e;
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1.45;
+      border-radius: 999px;
+      background: #f1effa;
+    }
+
+    .status-badge.soon {
+      color: #a86a16;
+      background: var(--warning-soft);
+    }
+
+    .status-badge.overdue {
+      color: #bb4c57;
+      background: var(--danger-soft);
+    }
+
+    .status-badge.done {
+      color: #278363;
+      background: var(--success-soft);
+    }
+
+    .assignment-title {
+      margin-top: 0.65rem;
+      overflow-wrap: anywhere;
+      color: #353146;
+      font-size: 0.96rem;
+      font-weight: 680;
+      line-height: 1.5;
+    }
+
+    .done .assignment-title {
+      color: #9893a2;
+      text-decoration: line-through;
+      text-decoration-color: #c3bec9;
+    }
+
+    .deadline-row {
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.55rem;
+      color: #8c8798;
+      font-size: 0.72rem;
+    }
+
+    .deadline-row .icon {
+      width: 0.9rem;
+      height: 0.9rem;
+      color: #aaa4b6;
+    }
+
+    .assignment-footer {
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #f2f0f6;
+    }
+
+    .relative-time {
+      min-width: 0;
+      color: #8b8496;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .soon .relative-time {
+      color: var(--warning);
+    }
+
+    .overdue .relative-time {
+      color: var(--danger);
+    }
+
+    .done .relative-time {
+      color: var(--success);
+    }
+
+    .assignment-actions {
+      flex: 0 0 auto;
+      gap: 0.35rem;
+    }
+
+    .complete-button,
+    .icon-button {
+      display: inline-flex;
+      min-height: 2.15rem;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .complete-button {
+      gap: 0.28rem;
+      padding: 0.38rem 0.65rem;
+      color: var(--primary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-radius: 0.6rem;
+      background: var(--primary-soft);
+    }
+
+    .done .complete-button {
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .complete-button .icon {
+      width: 0.85rem;
+      height: 0.85rem;
+      stroke-width: 2.2;
+    }
+
+    .icon-button {
+      width: 2.15rem;
+      padding: 0;
+      color: #aaa5b4;
+      border-radius: 0.6rem;
+      background: transparent;
+    }
+
+    .icon-button .icon {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+
+    .complete-button:hover,
+    .icon-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .icon-button:hover {
+      color: var(--primary);
+      background: #f5f3fb;
+    }
+
+    .icon-button.delete:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .empty-state {
+      display: flex;
+      min-height: 20rem;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+
+    .empty-illustration {
+      width: 9.5rem;
+      height: 8rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .empty-state h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .empty-state p {
+      max-width: 17rem;
+      margin-top: 0.4rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .page-footer {
+      justify-content: center;
+      gap: 0.4rem;
+      margin-top: 1.25rem;
+      color: #9c97a8;
+      font-size: 0.7rem;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      bottom: 1.5rem;
+      left: 50%;
+      max-width: calc(100% - 2rem);
+      padding: 0.75rem 1.1rem;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
+      border-radius: 0.85rem;
+      background: #373247;
+      box-shadow: 0 12px 32px rgba(32, 27, 53, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 1rem);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast.error {
+      background: #a94852;
+    }
+
+    .priority-field {
+      min-width: 0;
+      border: 0;
+    }
+
+    .priority-field legend {
+      margin-bottom: 0.42rem;
+      color: #514d64;
+      font-size: 0.8125rem;
+      font-weight: 650;
+    }
+
+    .priority-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .priority-option {
+      position: relative;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .priority-option input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    .priority-option span {
+      display: flex;
+      min-height: 2.75rem;
+      align-items: center;
+      justify-content: center;
+      color: #716c7e;
+      font-size: 0.8125rem;
+      font-weight: 650;
+      border: 1px solid #e4e1ed;
+      border-radius: 0.75rem;
+      background: #faf9fd;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .priority-option input:checked + span {
+      color: var(--primary);
+      border-color: #aaa1ec;
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(108, 99, 217, 0.08);
+    }
+
+    .priority-option.high input:checked + span {
+      color: #b4232d;
+      border-color: #f0aeb4;
+      background: #fff0f1;
+    }
+
+    .priority-option.low input:checked + span {
+      color: #527066;
+      border-color: #b8d8cd;
+      background: #eff8f4;
+    }
+
+    .priority-option input:focus-visible + span {
+      outline: 3px solid rgba(108, 99, 217, 0.24);
+      outline-offset: 3px;
+    }
+
+    .card-badges {
+      display: flex;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.35rem;
+    }
+
+    .priority-badge {
+      flex: 0 0 auto;
+      padding: 0.2rem 0.52rem;
+      color: #a36a16;
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1.45;
+      border-radius: 999px;
+      background: #fff5df;
+    }
+
+    .priority-badge.priority-high {
+      color: #b4232d;
+      background: #fff0f1;
+    }
+
+    .priority-badge.priority-low {
+      color: #527066;
+      background: #eff8f4;
+    }
+
+    .assignment-card.urgent::before {
+      background: #d92d20;
+    }
+
+    .assignment-card.near::before {
+      background: #e87817;
+    }
+
+    .assignment-card.week::before {
+      background: #d5a900;
+    }
+
+    .assignment-card.later::before {
+      background: #a7a3ae;
+    }
+
+    .assignment-card.overdue::before {
+      background: #8b1e2d;
+    }
+
+    .assignment-card.done::before {
+      background: #b9b5bf;
+    }
+
+    .status-badge.urgent {
+      color: #b4232d;
+      background: #fff0f1;
+    }
+
+    .status-badge.near {
+      color: #b5540b;
+      background: #fff1e3;
+    }
+
+    .status-badge.week {
+      color: #856b00;
+      background: #fff8d8;
+    }
+
+    .status-badge.later {
+      color: #6e6a75;
+      background: #f1f0f3;
+    }
+
+    .status-badge.overdue {
+      color: #8b1e2d;
+      background: #fde7eb;
+    }
+
+    .status-badge.done {
+      color: #85808c;
+      background: #efedf1;
+    }
+
+    .urgent .relative-time {
+      color: #c5242d;
+    }
+
+    .near .relative-time {
+      color: #c65d0c;
+    }
+
+    .week .relative-time {
+      color: #8a7100;
+    }
+
+    .later .relative-time {
+      color: #7d7884;
+    }
+
+    .overdue .relative-time {
+      color: #8b1e2d;
+      font-weight: 700;
+    }
+
+    .assignment-card.done {
+      border-color: #e7e4e9;
+      background: #faf9fb;
+    }
+
+    .done .assignment-title,
+    .done .course-badge {
+      color: #9893a2;
+      text-decoration: line-through;
+      text-decoration-color: #aaa4af;
+    }
+
+    .done .course-badge {
+      background: #f0eef2;
+    }
+
+    .done .deadline-row,
+    .done .relative-time {
+      color: #a19ba7;
+    }
+
+    .delete-button {
+      display: inline-flex;
+      min-height: 2.15rem;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28rem;
+      padding: 0.38rem 0.65rem;
+      color: #9c4650;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 0;
+      border-radius: 0.6rem;
+      background: #fff0f1;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .delete-button .icon {
+      width: 0.85rem;
+      height: 0.85rem;
+    }
+
+    .delete-button:hover {
+      background: #ffe1e4;
+      transform: translateY(-1px);
+    }
+
+    @keyframes fade-up {
+      from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 62rem) {
+      .hero {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 1.4rem;
+      }
+
+      .stats {
+        width: 100%;
+      }
+
+      .stat-card {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 50rem) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .form-panel {
+        position: static;
+      }
+
+      .list-panel {
+        min-height: 25rem;
+      }
+    }
+
+    @media (max-width: 36rem) {
+      .page {
+        width: min(100% - 1.25rem, 70rem);
+        padding-top: 1rem;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .brand-subtitle,
+      .today-label {
+        display: none;
+      }
+
+      .brand-mark {
+        width: 2.55rem;
+        height: 2.55rem;
+      }
+
+      .brand-name {
+        font-size: 1rem;
+      }
+
+      .notification-button {
+        min-height: 2.55rem;
+        padding: 0.58rem 0.75rem;
+      }
+
+      .notification-button .icon {
+        width: 1rem;
+        height: 1rem;
+      }
+
+      #notification-label {
+        max-width: 6.5rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .hero {
+        margin-top: 1.1rem;
+        padding: 1.45rem;
+        border-radius: 1.3rem;
+      }
+
+      .hero-description {
+        font-size: 0.8rem;
+      }
+
+      .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.45rem;
+      }
+
+      .stat-card {
+        padding: 0.8rem 0.7rem;
+        border-radius: 0.85rem;
+      }
+
+      .stat-value {
+        font-size: 1.5rem;
+      }
+
+      .stat-label {
+        gap: 0.25rem;
+        font-size: 0.65rem;
+      }
+
+      .stat-dot {
+        width: 0.32rem;
+        height: 0.32rem;
+      }
+
+      .reminder-banner {
+        align-items: flex-start;
+        padding: 0.9rem;
+      }
+
+      .reminder-icon {
+        width: 2.15rem;
+        height: 2.15rem;
+      }
+
+      .reminder-action {
+        display: none;
+      }
+
+      .reminder-detail {
+        white-space: normal;
+      }
+
+      .form-panel,
+      .list-panel {
+        padding: 1.15rem;
+        border-radius: 1.15rem;
+      }
+
+      .filter-button {
+        flex: 1 0 auto;
+        padding-inline: 0.55rem;
+      }
+
+      .assignment-card {
+        padding: 0.95rem;
+      }
+
+      .assignment-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      .assignment-actions {
+        width: 100%;
+      }
+
+      .complete-button {
+        flex: 1;
+      }
+
+      .icon-button {
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+
+      .page-footer {
+        align-items: flex-start;
+        padding: 0 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-book" viewBox="0 0 24 24">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+      <path d="M9 7h7M9 11h5" />
+    </symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+      <path d="M10 21h4" />
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" />
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18" />
+    </symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v5M14 11v5" />
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="m5 12 4 4L19 6" />
+    </symbol>
+    <symbol id="icon-restore" viewBox="0 0 24 24">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24">
+      <path d="m12 3 1.4 4.6L18 9l-4.6 1.4L12 15l-1.4-4.6L6 9l4.6-1.4Z" />
+      <path d="m19 15 .7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7Z" />
+    </symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <path d="M10.3 3.7 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z" />
+      <path d="M12 9v4M12 17h.01" />
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </symbol>
+  </svg>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon"><use href="#icon-book"></use></svg>
+        </div>
+        <div>
+          <div class="brand-name">课业簿</div>
+          <div class="brand-subtitle">COURSE PLANNER</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="today-label" id="today-label"></span>
+        <button class="notification-button" id="notification-button" type="button" data-state="default">
+          <svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg>
+          <span id="notification-label">开启浏览器提醒</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <svg class="icon" aria-hidden="true"><use href="#icon-spark"></use></svg>
+          MAKE EVERY DEADLINE DONE
+        </div>
+        <h1 id="hero-title">作业有序，学习从容。</h1>
+        <p class="hero-description">记下每一项任务，把精力留给真正重要的事。</p>
+      </div>
+      <div class="stats" aria-label="作业统计">
+        <div class="stat-card">
+          <strong class="stat-value" id="stat-today">0</strong>
+          <span class="stat-label"><i class="stat-dot"></i>今天到期</span>
+        </div>
+        <div class="stat-card">
+          <strong class="stat-value" id="stat-week">0</strong>
+          <span class="stat-label"><i class="stat-dot soon"></i>本周到期</span>
+        </div>
+        <div class="stat-card">
+          <strong class="stat-value" id="stat-overdue">0</strong>
+          <span class="stat-label"><i class="stat-dot overdue"></i>已逾期</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="reminder-banner" id="reminder-banner" aria-live="polite" hidden>
+      <div class="reminder-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-alert"></use></svg>
+      </div>
+      <div class="reminder-copy">
+        <p class="reminder-title" id="reminder-title"></p>
+        <p class="reminder-detail" id="reminder-detail"></p>
+      </div>
+      <button class="reminder-action" id="reminder-action" type="button">查看待完成</button>
+    </section>
+
+    <main class="workspace">
+      <section class="panel form-panel" id="form-panel" aria-labelledby="form-title">
+        <div class="panel-heading">
+          <div class="heading-icon" aria-hidden="true">
+            <svg class="icon"><use href="#icon-edit"></use></svg>
+          </div>
+          <div>
+            <h2 id="form-title">记录新作业</h2>
+            <p id="form-subtitle">把要做的事清楚地写下来</p>
+          </div>
+        </div>
+
+        <form id="assignment-form" novalidate>
+          <div class="field">
+            <label for="course-input">课程名称<span class="required" aria-hidden="true">*</span></label>
+            <input id="course-input" name="course" type="text" maxlength="40" placeholder="例如：高等数学" autocomplete="off" required />
+          </div>
+          <div class="field">
+            <label for="title-input">作业标题<span class="required" aria-hidden="true">*</span></label>
+            <input id="title-input" name="title" type="text" maxlength="120" placeholder="例如：期末结课报告" autocomplete="off" required />
+          </div>
+          <div class="field">
+            <label for="due-input">截止日期<span class="required" aria-hidden="true">*</span></label>
+            <input id="due-input" name="dueAt" type="date" required />
+            <p class="field-hint">默认今天，按自然日计算剩余天数</p>
+          </div>
+          <fieldset class="field priority-field">
+            <legend>优先级<span class="required" aria-hidden="true">*</span></legend>
+            <div class="priority-options">
+              <label class="priority-option high">
+                <input type="radio" name="priority" value="high" />
+                <span>高</span>
+              </label>
+              <label class="priority-option medium">
+                <input type="radio" name="priority" value="medium" checked />
+                <span>中</span>
+              </label>
+              <label class="priority-option low">
+                <input type="radio" name="priority" value="low" />
+                <span>低</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+
+          <button class="submit-button" type="submit">
+            <svg class="icon" aria-hidden="true"><use id="submit-icon" href="#icon-plus"></use></svg>
+            <span id="submit-label">添加作业</span>
+          </button>
+          <button class="cancel-button" id="cancel-edit" type="button" hidden>取消编辑</button>
+        </form>
+
+        <p class="privacy-note">
+          <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+          数据仅保存在当前浏览器
+        </p>
+      </section>
+
+      <section class="panel list-panel" aria-labelledby="list-title">
+        <div class="list-heading">
+          <div>
+            <div class="list-title-wrap">
+              <h2 id="list-title">我的作业</h2>
+              <span class="total-chip" id="total-chip">0 项</span>
+            </div>
+            <p>先处理最紧急的，再慢慢完成剩下的</p>
+          </div>
+        </div>
+
+        <div class="filters" role="group" aria-label="筛选作业">
+          <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">全部 <span class="filter-count" id="filter-all-count">0</span></button>
+          <button class="filter-button" type="button" data-filter="pending" aria-pressed="false">待完成 <span class="filter-count" id="filter-pending-count">0</span></button>
+          <button class="filter-button" type="button" data-filter="soon" aria-pressed="false">临近截止 <span class="filter-count" id="filter-soon-count">0</span></button>
+          <button class="filter-button" type="button" data-filter="overdue" aria-pressed="false">已逾期 <span class="filter-count" id="filter-overdue-count">0</span></button>
+          <button class="filter-button" type="button" data-filter="done" aria-pressed="false">已完成 <span class="filter-count" id="filter-done-count">0</span></button>
+        </div>
+
+        <div class="assignment-list" id="assignment-list"></div>
+
+        <div class="empty-state" id="empty-state">
+          <svg class="empty-illustration" viewBox="0 0 160 130" fill="none" aria-hidden="true">
+            <ellipse cx="80" cy="113" rx="51" ry="8" fill="#EEEBFA" />
+            <rect x="40" y="23" width="80" height="83" rx="14" fill="#F0EDFF" />
+            <rect x="47" y="16" width="72" height="84" rx="12" fill="white" stroke="#DCD6F5" stroke-width="2" />
+            <path d="M47 37h72" stroke="#E5E0F6" stroke-width="2" />
+            <path d="M63 12v13M103 12v13" stroke="#8C82DD" stroke-width="5" stroke-linecap="round" />
+            <rect x="59" y="49" width="31" height="5" rx="2.5" fill="#DCD7F1" />
+            <rect x="59" y="62" width="42" height="5" rx="2.5" fill="#E8E4F4" />
+            <rect x="59" y="75" width="25" height="5" rx="2.5" fill="#E8E4F4" />
+            <circle cx="111" cy="88" r="21" fill="#756ADD" />
+            <circle cx="111" cy="88" r="16" stroke="white" stroke-opacity=".2" />
+            <path d="m103 88 5 5 11-12" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="27" cy="48" r="4" fill="#D6CFF6" />
+            <circle cx="134" cy="36" r="3" fill="#C4E0F5" />
+            <path d="m29 77 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#E7B963" />
+          </svg>
+          <h3 id="empty-title">暂无作业，先加一条</h3>
+          <p id="empty-description">写下第一项作业，让接下来的学习更有条理。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg>
+      <span>页面内提醒始终有效；浏览器通知需在页面打开时检查，关闭页面后不会后台推送。</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "course-homework:v1";
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const $ = (id) => document.getElementById(id);
+
+    const form = $("assignment-form");
+    const formPanel = $("form-panel");
+    const courseInput = $("course-input");
+    const titleInput = $("title-input");
+    const dueInput = $("due-input");
+    const formError = $("form-error");
+    const assignmentList = $("assignment-list");
+    const emptyState = $("empty-state");
+    const notificationButton = $("notification-button");
+    const notificationLabel = $("notification-label");
+    const toast = $("toast");
+
+    let currentFilter = "all";
+    let editingId = null;
+    let toastTimer = null;
+    let startupWarning = "";
+    let assignments = loadAssignments();
+
+    function loadAssignments() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error("Invalid stored data");
+
+        const valid = parsed.filter((item) =>
+          item &&
+          typeof item.id === "string" &&
+          typeof item.course === "string" &&
+          typeof item.title === "string" &&
+          Number.isFinite(item.dueAt) &&
+          typeof item.done === "boolean" &&
+          Number.isFinite(item.createdAt)
+        ).map((item) => ({
+          id: item.id,
+          course: item.course,
+          title: item.title,
+          dueAt: item.dueAt,
+          priority: ["high", "medium", "low"].includes(item.priority) ? item.priority : "medium",
+          done: item.done,
+          createdAt: item.createdAt,
+          notifiedForDueAt: Number.isFinite(item.notifiedForDueAt) ? item.notifiedForDueAt : null
+        }));
+
+        if (valid.length !== parsed.length) {
+          startupWarning = "部分本地记录无法读取，已跳过无效数据。";
+        }
+        return valid;
+      } catch (error) {
+        startupWarning = "本地数据暂时无法读取，你仍可重新记录作业。";
+        return [];
+      }
+    }
+
+    function saveAssignments() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(assignments));
+        return true;
+      } catch (error) {
+        showToast("本地保存失败，请检查浏览器存储权限。", "error");
+        return false;
+      }
+    }
+
+    function createId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function startOfDay(timestamp) {
+      const date = new Date(timestamp);
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+    }
+
+    function getDayDifference(dueAt, now = Date.now()) {
+      return Math.round((startOfDay(dueAt) - startOfDay(now)) / DAY_MS);
+    }
+
+    function getStatus(assignment, now = Date.now()) {
+      if (assignment.done) return "done";
+      const days = getDayDifference(assignment.dueAt, now);
+      if (days < 0) return "overdue";
+      if (days <= 1) return "urgent";
+      if (days <= 3) return "near";
+      if (days <= 7) return "week";
+      return "later";
+    }
+
+    function getCounts(now = Date.now()) {
+      return assignments.reduce((counts, assignment) => {
+        counts.all += 1;
+        if (assignment.done) {
+          counts.done += 1;
+          return counts;
+        }
+
+        counts.pending += 1;
+        const days = getDayDifference(assignment.dueAt, now);
+        if (days < 0) counts.overdue += 1;
+        if (days === 0) counts.today += 1;
+        if (days >= 0 && days <= 7) {
+          counts.week += 1;
+          counts.soon += 1;
+        }
+        return counts;
+      }, { all: 0, pending: 0, soon: 0, today: 0, week: 0, overdue: 0, done: 0 });
+    }
+
+    function formatFullDate(timestamp) {
+      const date = new Date(timestamp);
+      const pad = (number) => String(number).padStart(2, "0");
+      const weekday = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][date.getDay()];
+      return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${weekday}`;
+    }
+
+    function toDateInput(timestamp) {
+      const date = new Date(timestamp);
+      const pad = (number) => String(number).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function parseDateInput(value) {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day).getTime();
+    }
+
+    function formatRelativeTime(assignment, now) {
+      if (assignment.done) return "已完成";
+
+      const days = getDayDifference(assignment.dueAt, now);
+      if (days < 0) return `已逾期 ${Math.abs(days)} 天`;
+      if (days === 0) return "今天到期";
+      return `还剩 ${days} 天`;
+    }
+
+    function showToast(message, type = "success") {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.className = `toast visible ${type}`;
+      toastTimer = setTimeout(() => {
+        toast.className = "toast";
+      }, 2800);
+    }
+
+    function showFormError(message, field) {
+      formError.textContent = message;
+      formError.hidden = false;
+      if (field) field.focus();
+    }
+
+    function clearFormError() {
+      formError.hidden = true;
+      formError.textContent = "";
+    }
+
+    function resetForm() {
+      editingId = null;
+      form.reset();
+      dueInput.value = toDateInput(Date.now());
+      clearFormError();
+      $("form-title").textContent = "记录新作业";
+      $("form-subtitle").textContent = "把要做的事清楚地写下来";
+      $("submit-label").textContent = "添加作业";
+      $("submit-icon").setAttribute("href", "#icon-plus");
+      $("cancel-edit").hidden = true;
+    }
+
+    function startEditing(id) {
+      const assignment = assignments.find((item) => item.id === id);
+      if (!assignment) return;
+
+      editingId = id;
+      courseInput.value = assignment.course;
+      titleInput.value = assignment.title;
+      dueInput.value = toDateInput(assignment.dueAt);
+      const priorityInput = form.querySelector(`[name="priority"][value="${assignment.priority}"]`);
+      priorityInput.checked = true;
+      clearFormError();
+      $("form-title").textContent = "编辑作业";
+      $("form-subtitle").textContent = "修改后记得保存，截止时间会重新检查";
+      $("submit-label").textContent = "保存修改";
+      $("submit-icon").setAttribute("href", "#icon-check");
+      $("cancel-edit").hidden = false;
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      formPanel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      courseInput.focus({ preventScroll: true });
+    }
+
+    function render() {
+      const now = Date.now();
+      const counts = getCounts(now);
+
+      $("stat-today").textContent = counts.today;
+      $("stat-week").textContent = counts.week;
+      $("stat-overdue").textContent = counts.overdue;
+      $("total-chip").textContent = `${counts.all} 项`;
+
+      ["all", "pending", "soon", "overdue", "done"].forEach((filter) => {
+        $(`filter-${filter}-count`).textContent = counts[filter];
+        const button = document.querySelector(`[data-filter="${filter}"]`);
+        const isActive = currentFilter === filter;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+
+      renderReminder(now);
+      renderAssignments(now);
+    }
+
+    function renderReminder(now) {
+      const urgent = assignments
+        .filter((assignment) => !assignment.done && getDayDifference(assignment.dueAt, now) <= 1)
+        .sort((a, b) => a.dueAt - b.dueAt);
+      const overdueCount = urgent.filter((assignment) => getDayDifference(assignment.dueAt, now) < 0).length;
+      const soonCount = urgent.length - overdueCount;
+      const banner = $("reminder-banner");
+
+      if (!urgent.length) {
+        banner.hidden = true;
+        return;
+      }
+
+      banner.hidden = false;
+      banner.classList.toggle("has-overdue", overdueCount > 0);
+
+      let title;
+      if (soonCount && overdueCount) {
+        title = `${soonCount} 项作业即将到期，${overdueCount} 项已逾期`;
+      } else if (soonCount) {
+        title = `${soonCount} 项作业将在 1 天内到期`;
+      } else {
+        title = `${overdueCount} 项作业已逾期，别忘了处理`;
+      }
+
+      const nearest = urgent[0];
+      $("reminder-title").textContent = title;
+      $("reminder-detail").textContent = `${nearest.course} · ${nearest.title}，${formatRelativeTime(nearest, now)}`;
+    }
+
+    function renderAssignments(now) {
+      const statusLabels = {
+        urgent: "紧急",
+        near: "较紧急",
+        week: "本周到期",
+        later: "待完成",
+        overdue: "已逾期",
+        done: "已完成"
+      };
+      const priorityLabels = { high: "高", medium: "中", low: "低" };
+      const priorityOrder = { high: 0, medium: 1, low: 2 };
+
+      const filtered = assignments
+        .filter((assignment) => {
+          const days = getDayDifference(assignment.dueAt, now);
+          if (currentFilter === "all") return true;
+          if (currentFilter === "pending") return !assignment.done;
+          if (currentFilter === "soon") return !assignment.done && days >= 0 && days <= 7;
+          return getStatus(assignment, now) === currentFilter;
+        })
+        .sort((a, b) =>
+          Number(a.done) - Number(b.done) ||
+          a.dueAt - b.dueAt ||
+          priorityOrder[a.priority] - priorityOrder[b.priority] ||
+          a.createdAt - b.createdAt
+        );
+
+      assignmentList.replaceChildren();
+      emptyState.hidden = filtered.length > 0;
+
+      if (!filtered.length) {
+        const emptyMessages = {
+          all: ["暂无作业，先加一条", "写下第一项作业，让接下来的学习更有条理。"],
+          pending: ["待完成清单空了", "所有作业都完成了，好好放松一下吧。"],
+          soon: ["没有临近截止的作业", "接下来 24 小时很从容，继续保持。"],
+          overdue: ["没有逾期作业", "每项作业都在期限内，做得很棒。"],
+          done: ["还没有已完成作业", "完成一项作业后，它会出现在这里。"]
+        };
+        const [title, description] = emptyMessages[currentFilter];
+        $("empty-title").textContent = title;
+        $("empty-description").textContent = description;
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      filtered.forEach((assignment) => {
+        const status = getStatus(assignment, now);
+        const card = document.createElement("article");
+        card.className = `assignment-card ${status}`;
+        card.dataset.id = assignment.id;
+        card.innerHTML = `
+          <div class="assignment-top">
+            <span class="course-badge"></span>
+            <div class="card-badges">
+              <span class="priority-badge priority-${assignment.priority}">${priorityLabels[assignment.priority]}优先级</span>
+              <span class="status-badge ${status}">${statusLabels[status]}</span>
+            </div>
+          </div>
+          <h3 class="assignment-title"></h3>
+          <div class="deadline-row">
+            <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+            <time></time>
+          </div>
+          <div class="assignment-footer">
+            <span class="relative-time"></span>
+            <div class="assignment-actions">
+              <button class="complete-button" type="button" data-action="toggle">
+                <svg class="icon" aria-hidden="true"><use href="#icon-${assignment.done ? "restore" : "check"}"></use></svg>
+                <span>${assignment.done ? "恢复" : "完成"}</span>
+              </button>
+              <button class="icon-button" type="button" data-action="edit" aria-label="编辑作业" title="编辑">
+                <svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg>
+              </button>
+              <button class="delete-button" type="button" data-action="delete" aria-label="删除作业">
+                <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
+                <span>删除</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector(".course-badge").textContent = assignment.course;
+        card.querySelector(".assignment-title").textContent = assignment.title;
+        card.querySelector(".relative-time").textContent = formatRelativeTime(assignment, now);
+        const time = card.querySelector("time");
+        time.textContent = formatFullDate(assignment.dueAt);
+        time.setAttribute("datetime", new Date(assignment.dueAt).toISOString());
+        card.querySelector('[data-action="toggle"]').setAttribute(
+          "aria-label",
+          assignment.done ? "恢复为待完成" : "标记为已完成"
+        );
+        fragment.appendChild(card);
+      });
+      assignmentList.appendChild(fragment);
+    }
+
+    function updateNotificationStatus() {
+      if (!("Notification" in window)) {
+        notificationButton.disabled = true;
+        notificationButton.dataset.state = "unsupported";
+        notificationLabel.textContent = "浏览器不支持通知";
+        return;
+      }
+
+      const permission = Notification.permission;
+      notificationButton.dataset.state = permission;
+      if (permission === "granted") {
+        notificationLabel.textContent = "浏览器提醒已开启";
+      } else if (permission === "denied") {
+        notificationLabel.textContent = "通知权限被拒绝";
+      } else {
+        notificationLabel.textContent = "开启浏览器提醒";
+      }
+    }
+
+    function checkNotifications() {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+      const now = Date.now();
+      const newlyDue = assignments.filter((assignment) =>
+        !assignment.done &&
+        assignment.dueAt > now &&
+        assignment.dueAt - now <= DAY_MS &&
+        assignment.notifiedForDueAt !== assignment.dueAt
+      );
+
+      if (!newlyDue.length) return;
+
+      try {
+        const body = newlyDue.length === 1
+          ? `${newlyDue[0].course} · ${newlyDue[0].title}\n${formatFullDate(newlyDue[0].dueAt)} 截止`
+          : `有 ${newlyDue.length} 项作业将在 24 小时内截止，记得安排时间。`;
+        const notification = new Notification("作业快到期啦", {
+          body,
+          tag: "course-homework-reminder"
+        });
+        notification.onclick = () => {
+          window.focus();
+          notification.close();
+        };
+
+        newlyDue.forEach((assignment) => {
+          assignment.notifiedForDueAt = assignment.dueAt;
+        });
+        saveAssignments();
+      } catch (error) {
+        showToast("浏览器通知暂不可用，页面内提醒仍会正常显示。", "error");
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      clearFormError();
+
+      const course = courseInput.value.trim();
+      const title = titleInput.value.trim();
+      const dueValue = dueInput.value;
+      const dueAt = dueValue ? parseDateInput(dueValue) : NaN;
+      const priority = new FormData(form).get("priority");
+
+      if (!course) {
+        showFormError("请填写课程名称。", courseInput);
+        return;
+      }
+      if (!title) {
+        showFormError("请填写作业内容。", titleInput);
+        return;
+      }
+      if (!dueValue || !Number.isFinite(dueAt)) {
+        showFormError("请选择有效的截止日期。", dueInput);
+        return;
+      }
+
+      const isEditing = Boolean(editingId);
+      if (isEditing) {
+        const assignment = assignments.find((item) => item.id === editingId);
+        if (!assignment) {
+          showFormError("这条作业已不存在，请重新添加。", null);
+          return;
+        }
+        assignment.course = course;
+        assignment.title = title;
+        assignment.priority = priority;
+        if (assignment.dueAt !== dueAt) assignment.notifiedForDueAt = null;
+        assignment.dueAt = dueAt;
+      } else {
+        assignments.push({
+          id: createId(),
+          course,
+          title,
+          dueAt,
+          priority,
+          done: false,
+          createdAt: Date.now(),
+          notifiedForDueAt: null
+        });
+      }
+
+      currentFilter = "all";
+      resetForm();
+      saveAssignments();
+      render();
+      checkNotifications();
+      showToast(isEditing ? "修改已保存" : "作业已添加，记得按时完成");
+    });
+
+    [courseInput, titleInput, dueInput].forEach((input) => {
+      input.addEventListener("input", clearFormError);
+    });
+
+    $("cancel-edit").addEventListener("click", resetForm);
+
+    document.querySelectorAll("[data-filter]").forEach((button) => {
+      button.addEventListener("click", () => {
+        currentFilter = button.dataset.filter;
+        render();
+      });
+    });
+
+    assignmentList.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-action]");
+      const card = event.target.closest("[data-id]");
+      if (!button || !card) return;
+
+      const assignment = assignments.find((item) => item.id === card.dataset.id);
+      if (!assignment) return;
+
+      if (button.dataset.action === "edit") {
+        startEditing(assignment.id);
+        return;
+      }
+
+      if (button.dataset.action === "delete") {
+        assignments = assignments.filter((item) => item.id !== assignment.id);
+        if (editingId === assignment.id) resetForm();
+        saveAssignments();
+        render();
+        showToast("作业已删除");
+        return;
+      }
+
+      if (button.dataset.action === "toggle") {
+        assignment.done = !assignment.done;
+        saveAssignments();
+        render();
+        checkNotifications();
+        showToast(assignment.done ? "又完成一项，做得不错" : "已恢复为待完成");
+      }
+    });
+
+    $("reminder-action").addEventListener("click", () => {
+      currentFilter = "pending";
+      render();
+      assignmentList.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    notificationButton.addEventListener("click", async () => {
+      if (!("Notification" in window)) return;
+
+      if (Notification.permission === "denied") {
+        showToast("通知权限已被拒绝，可在浏览器的网站设置中重新开启。", "error");
+        return;
+      }
+
+      if (Notification.permission === "granted") {
+        showToast("浏览器提醒已开启");
+        checkNotifications();
+        return;
+      }
+
+      try {
+        const permission = await Notification.requestPermission();
+        updateNotificationStatus();
+        if (permission === "granted") {
+          showToast("浏览器提醒已开启");
+          checkNotifications();
+        } else {
+          showToast("未开启系统通知，页面内提醒仍会正常显示。", "error");
+        }
+      } catch (error) {
+        showToast("无法请求通知权限，页面内提醒不受影响。", "error");
+      }
+    });
+
+    function refresh() {
+      render();
+      checkNotifications();
+    }
+
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refresh();
+    });
+    setInterval(refresh, 60 * 1000);
+
+    const today = new Date();
+    const weekday = ["日", "一", "二", "三", "四", "五", "六"][today.getDay()];
+    $("today-label").textContent = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日 · 周${weekday}`;
+
+    resetForm();
+    render();
+    updateNotificationStatus();
+    checkNotifications();
+    if (startupWarning) showToast(startupWarning, "error");
+  </script>
+</body>
+</html>
