@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "weather": {
+      "command": "C:\\Users\\LHL\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+      "args": ["C:\\Users\\LHL\\Desktop\\vibe-week1\\weather_server.py"]
+    }
+  }
+}

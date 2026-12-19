@@ -1,6 +1,15 @@
 .trae-html-share-packages/
 .screenshots/
-.trae/
+# .trae 里只保留 MCP 配置，其余（会话、文档留痕）不入库
+.trae/*
+!.trae/mcp.json
 node_modules/
+__pycache__/
 .env
 dist/
+
+# 超分/对比实验产生的图片，体积大且与源码无关，不入库
+waifu2x_*.png
+waifu2x_*.jpg
+对比_*.jpg
+对比_*.png
