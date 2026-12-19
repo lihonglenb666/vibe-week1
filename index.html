@@ -10,6 +10,9 @@
       --primary: #6c63d9;
       --primary-dark: #574cc5;
       --primary-soft: #f0eeff;
+      /* 渐变两端：与 card.html 使用同一套令牌命名 */
+      --primary-light: #7a70e4;
+      --primary-deep: #5f55cc;
       --ink: #29263d;
       --muted: #858197;
       --line: #eceaf3;
@@ -531,7 +534,7 @@
       font-weight: 700;
       border: 0;
       border-radius: 0.85rem;
-      background: linear-gradient(135deg, #7a70e4, #5f55cc);
+      background: linear-gradient(135deg, var(--primary-light), var(--primary-deep));
       box-shadow: 0 9px 20px rgba(108, 99, 217, 0.23);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
